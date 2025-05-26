@@ -2,8 +2,8 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
+  // CreateDateColumn,
+  // UpdateDateColumn,
 } from 'typeorm';
 
 @Entity()
@@ -16,6 +16,13 @@ export class User {
 
   @Column()
   password: string;
+
+  @Column({ default: true }) // si le user est actif ou non
+  isActive: boolean;
+
+  // Pour le login
+  @Column()
+  login: string;
 
   @Column({
     type: 'enum',

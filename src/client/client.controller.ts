@@ -35,7 +35,7 @@ export class ClientController {
   update(
     @Param('id') id: string,
     @Body() updateClientDto: UpdateClientDto,
-  ): Promise<Client> {
+  ): Promise<Client | null> {
     return this.clientService.update(+id, updateClientDto);
   }
 

@@ -29,14 +29,19 @@ export class ClientService {
     return client;
   }
 
-  async update(id: number, updateClientDto: UpdateClientDto): Promise<Client> {
+  async update(
+    id: number,
+    updateClientDto: UpdateClientDto,
+  ): Promise<Client | null> {
     const client = await this.clientRepository.findOneBy({ id });
     if (!client) {
       throw new NotFoundException(`Client with id ${id} not found`);
     }
 
     await this.clientRepository.update(id, updateClientDto);
-    return this.clientRepository.save(client);
+
+    const newClient = await this.clientRepository.findOne({ where: { id } });
+    return newClient;
   }
   async remove(id: number) {
     const client = await this.clientRepository.findOneBy({ id });

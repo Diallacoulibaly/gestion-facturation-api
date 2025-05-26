@@ -1,29 +1,41 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { ProduitService } from './produit.service';
 import { CreateProduitDto } from './dto/create-produit.dto';
 import { UpdateProduitDto } from './dto/update-produit.dto';
+import { Produit } from './entities/produit.entity';
 
 @Controller('produit')
 export class ProduitController {
   constructor(private readonly produitService: ProduitService) {}
 
-  @Post()
-  create(@Body() createProduitDto: CreateProduitDto) {
+  @Post('enregistrer')
+  create(@Body() createProduitDto: CreateProduitDto): Promise<Produit> {
     return this.produitService.create(createProduitDto);
   }
 
-  @Get()
-  findAll() {
+  @Get('all')
+  findAll(): Promise<Produit[]> {
     return this.produitService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id') id: string): Promise<Produit> {
     return this.produitService.findOne(+id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateProduitDto: UpdateProduitDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateProduitDto: UpdateProduitDto,
+  ): Promise<Produit | null> {
     return this.produitService.update(+id, updateProduitDto);
   }
 

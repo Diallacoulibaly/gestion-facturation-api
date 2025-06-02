@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CreateProduitDto } from './dto/create-produit.dto';
 import { UpdateProduitDto } from './dto/update-produit.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Produit } from './entities/produit.entity';
+import { Produit } from 'src/@commands/entities/produits.entity';
 import { Repository } from 'typeorm';
 import { error } from 'console';
 

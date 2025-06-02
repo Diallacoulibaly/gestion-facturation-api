@@ -10,8 +10,7 @@ import {
 import { ProduitService } from './produit.service';
 import { CreateProduitDto } from './dto/create-produit.dto';
 import { UpdateProduitDto } from './dto/update-produit.dto';
-import { Produit } from './entities/produit.entity';
-
+import { Produit } from 'src/@commands/entities/produits.entity';
 @Controller('produit')
 export class ProduitController {
   constructor(private readonly produitService: ProduitService) {}

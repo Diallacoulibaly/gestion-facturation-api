@@ -40,4 +40,19 @@ import { AuthModule } from './auth/auth.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule {
+  constructor(private readonly appService: AppService) {}
+
+  async onApplicationBootstrap() {
+    // if(this.config.get('environment'))
+    // await this.appService.intData();
+    // await this.appService.initFonction();
+    // await this.appService.initMotifAbscence(true);
+    // await this.appService.initModule();
+    // await this.appService.initDefaultUser();
+
+    // await this.appService.initOption();
+    await this.appService.initAdmin();
+    console.log('Application is start successfully !!!');
+  }
+}

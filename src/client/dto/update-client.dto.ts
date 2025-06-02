@@ -1,6 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateClientDto } from './create-client.dto';
-import { IsString, IsEmail, IsDate } from 'class-validator';
+import { IsString, IsEmail } from 'class-validator';
 
 export class UpdateClientDto {
   @IsString()
@@ -11,6 +9,6 @@ export class UpdateClientDto {
   email: string;
   @IsString()
   tel: string;
-  @IsDate()
-  dateIns: Date;
+  // @IsDate()
+  // dateIns: Date;
 }

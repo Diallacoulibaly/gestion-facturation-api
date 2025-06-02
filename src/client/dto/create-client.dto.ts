@@ -1,4 +1,4 @@
-import { IsDate, IsEmail, IsString, isString } from 'class-validator';
+import { IsDate, IsEmail, IsString } from 'class-validator';
 
 export class CreateClientDto {
   @IsString()

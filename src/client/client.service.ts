@@ -4,7 +4,7 @@ import { UpdateClientDto } from './dto/update-client.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Client } from 'src/@commands/entities/clients.entity';
 import { Repository } from 'typeorm';
-import { promises } from 'dns';
+// import { promises } from 'dns';
 import { NotFoundException } from '@nestjs/common';
 
 @Injectable()
@@ -13,7 +13,8 @@ export class ClientService {
     @InjectRepository(Client) private clientRepository: Repository<Client>,
   ) {}
   async create(createClientDto: CreateClientDto): Promise<Client> {
-    const client = await this.clientRepository.create(createClientDto);
+    const client = this.clientRepository.create(createClientDto);
+    console.log(client);
     return this.clientRepository.save(client);
   }
 
@@ -33,12 +34,18 @@ export class ClientService {
     id: number,
     updateClientDto: UpdateClientDto,
   ): Promise<Client | null> {
+    console.log('############################"');
+    console.log(id);
+    console.log(updateClientDto);
     const client = await this.clientRepository.findOneBy({ id });
     if (!client) {
       throw new NotFoundException(`Client with id ${id} not found`);
     }
 
-    await this.clientRepository.update(id, updateClientDto);
+    await this.clientRepository.update(id, {
+      ...updateClientDto,
+      dateIns: client.dateIns,
+    });
 
     const newClient = await this.clientRepository.findOne({ where: { id } });
     return newClient;

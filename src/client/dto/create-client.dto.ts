@@ -1,14 +1,17 @@
-import { IsDate, IsEmail, IsString } from 'class-validator';
+import { IsDate, IsEmail, IsString, IsOptional } from 'class-validator';
 
 export class CreateClientDto {
   @IsString()
   nom: string;
+  @IsOptional()
   @IsString()
-  adresse: string;
+  adresse?: string;
+  @IsOptional()
   @IsEmail()
-  email: string;
+  email?: string;
+  @IsOptional()
   @IsString()
-  tel: string;
+  tel?: string;
   @IsDate()
   dateIns: Date;
 }

@@ -12,7 +12,11 @@ import { Facture } from './facture.entity';
 export class Paiement {
   @PrimaryGeneratedColumn()
   id: number;
-  @ManyToOne(() => Facture, (facture) => facture.paiements)
+  @Column()
+  factureId: number;
+  @ManyToOne(() => Facture, (facture) => facture.paiements, {
+    onDelete: 'CASCADE',
+  })
   facture: Facture;
 
   @Column({
@@ -22,14 +26,17 @@ export class Paiement {
   })
   modePaiement: 'espèces' | 'carte' | 'virement' | 'chèque';
 
-  @Column({
-    type: 'enum',
-    enum: ['en attente', 'confirmé', 'annulé'],
-    default: 'en attente',
-  })
-  status: 'en attente' | 'confirmé' | 'annulé';
+  // @Column({
+  //   type: 'enum',
+  //   enum: ['en attente', 'confirmé', 'annulé'],
+  //   default: 'en attente',
+  // })
+  // status: 'en attente' | 'confirmé' | 'annulé';
   @Column('decimal', { precision: 10, scale: 2, default: 0 })
   montantPaye: number;
   @Column()
   datePaiement: Date;
+
+  // @Column('decimal', { precision: 10, scale: 2, default: 0 })
+  // montantRestant: number;
 }

@@ -1,10 +1,10 @@
-import { IsNumber, IsString, IsNotEmpty } from 'class-validator';
+import { IsNumber, IsString, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class CreateProduitDto {
   @IsString()
   @IsNotEmpty()
   nomProd: string;
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   desc: string;
   @IsNumber()

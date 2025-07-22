@@ -7,12 +7,20 @@ export class Produit {
   id: number;
   @Column()
   nomProd: string;
+
   @Column('text')
   desc: string;
   @Column('decimal', { precision: 10, scale: 2 })
   price_unitaire: number;
   @Column('decimal', { precision: 5, scale: 2 })
   tva: number;
-  @OneToMany((type) => DetailFacture, (detailfacture) => detailfacture.produit)
+  @OneToMany(
+    (type) => DetailFacture,
+    (detailfacture) => detailfacture.produit,
+    {
+      cascade: true,
+      onDelete: 'CASCADE',
+    },
+  )
   detailsfacture: DetailFacture[];
 }

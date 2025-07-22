@@ -27,6 +27,7 @@ export class ProduitController {
 
   @Get(':id')
   findOne(@Param('id') id: string): Promise<Produit> {
+    console.log('Produit id:', id);
     return this.produitService.findOne(+id);
   }
 

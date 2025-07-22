@@ -14,8 +14,9 @@ import { UserModule } from './user/user.module';
 import { ClientModule } from './client/client.module';
 import { ProduitModule } from './produit/produit.module';
 import { PaiementModule } from './paiement/paiement.module';
-import { DetailPaiementModule } from './detail-paiement/detail-paiement.module';
 import { AuthModule } from './auth/auth.module';
+import { FactureModule } from './facture/facture.module';
+import { DetailFactureModule } from './detail-facture/detail-facture.module';
 
 @Module({
   // imports: [TypeOrmModule.forRoot(config), GestFactModule],
@@ -34,8 +35,9 @@ import { AuthModule } from './auth/auth.module';
     ClientModule,
     ProduitModule,
     PaiementModule,
-    DetailPaiementModule,
     AuthModule,
+    FactureModule,
+    DetailFactureModule,
   ],
   controllers: [AppController],
   providers: [AppService],

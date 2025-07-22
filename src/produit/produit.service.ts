@@ -12,12 +12,12 @@ export class ProduitService {
     @InjectRepository(Produit) private productRepository: Repository<Produit>,
   ) {}
   async create(createProduitDto: CreateProduitDto): Promise<Produit> {
-    const produit = await this.productRepository.create(createProduitDto);
+    const produit = this.productRepository.create(createProduitDto);
     return this.productRepository.save(produit);
   }
 
   async findAll(): Promise<Produit[]> {
-    return this.productRepository.find();
+    return this.productRepository.find({ order: { id: 'DESC' } });
   }
 
   async findOne(id: number): Promise<Produit> {

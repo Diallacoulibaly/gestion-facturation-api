@@ -23,26 +23,38 @@ export class PaiementService {
     const facture = await this.factureRepository.findOneBy({
       id: dto.factureId,
     });
+
     if (!facture) {
       throw new NotFoundException('Facture introuvable');
     }
 
     if (facture.status === 'annulée') {
-      throw new NotFoundException(
+      throw new BadRequestException(
         "Impossible d'ajouter un paiement à une facture annulée.",
       );
     }
 
+    if (facture.status === 'proforma') {
+      throw new BadRequestException(
+        "Impossible d'ajouter un paiement à une facture de type proforma.",
+      );
+    }
+
     if (dto.montantPaye <= 0) {
-      throw new NotFoundException(
+      throw new BadRequestException(
         'Le montant payé doit être supérieur à zéro.',
+      );
+    }
+
+    if (dto.montantPaye > facture.montantRestant) {
+      throw new BadRequestException(
+        `Le montant payé (${dto.montantPaye}) dépasse le montant restant à payer (${facture.montantRestant}).`,
       );
     }
 
     const paiement = this.paiementRepository.create({
       ...dto,
       facture,
-      // status: 'confirmé',
     });
 
     const saved = await this.paiementRepository.save(paiement);
@@ -56,13 +68,17 @@ export class PaiementService {
   }
 
   async findAll(): Promise<Paiement[]> {
-    return this.paiementRepository.find({ relations: ['facture'] });
+    return this.paiementRepository.find({
+      relations: ['facture'],
+      order: { id: 'DESC' },
+    });
   }
 
   async findOne(id: number): Promise<Paiement> {
     const paiement = await this.paiementRepository.findOne({
       where: { id },
       relations: ['facture'],
+      order: { id: 'DESC' },
     });
     if (!paiement) {
       throw new NotFoundException('Paiement introuvable');

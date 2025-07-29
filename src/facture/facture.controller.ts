@@ -6,12 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  //Res,
 } from '@nestjs/common';
 import { FactureService } from './facture.service';
 import { CreateFactureDto } from './dto/create-facture.dto';
 import { UpdateFactureDto } from './dto/update-facture.dto';
 import { Facture } from 'src/@commands/entities/facture.entity';
 import { TestFactureDto } from './dto/test-dto';
+import { Response } from 'express';
 
 @Controller('facture')
 export class FactureController {
@@ -57,4 +59,14 @@ export class FactureController {
   remove(@Param('id') id: string) {
     return this.factureService.remove(+id);
   }
+
+  // @Get(':id/pdf')
+  // async downloadFacturePdf(@Param('id') id: number, @Res() res: Response) {
+  //   const pdfBuffer = await this.factureService.generateFacturePdf(+id);
+  //   res.set({
+  //     'Content-Type': 'application/pdf',
+  //     'Content-Disposition': `attachment; filename=facture_${id}.pdf`,
+  //   });
+  //   res.send(pdfBuffer);
+  // }
 }

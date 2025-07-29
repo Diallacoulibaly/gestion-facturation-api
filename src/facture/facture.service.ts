@@ -315,4 +315,22 @@ export class FactureService {
     await this.factureRepo.remove(facture);
     return { message: 'Facture supprimée avec succès' };
   }
+  //   async generatePdf(factureId: number): Promise<Buffer> {
+  //   const facture = await this.factureRepo.findOne({
+  //     where: { id: factureId },
+  //     relations: ['client', 'details', 'details.produit'],
+  //   });
+
+  //   if (!facture) throw new NotFoundException('Facture introuvable');
+
+  //   const html = this.buildHtml(facture);
+  //   const browser = await puppeteer.launch();
+  //   const page = await browser.newPage();
+
+  //   await page.setContent(html, { waitUntil: 'networkidle0' });
+  //   const pdf = await page.pdf({ format: 'A4', printBackground: true });
+
+  //   await browser.close();
+  //   return pdf;
+  // }
 }

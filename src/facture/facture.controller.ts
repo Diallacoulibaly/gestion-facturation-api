@@ -6,7 +6,7 @@ import {
   Patch,
   Param,
   Delete,
-  //Res,
+  Res,
 } from '@nestjs/common';
 import { FactureService } from './facture.service';
 import { CreateFactureDto } from './dto/create-facture.dto';
@@ -14,7 +14,7 @@ import { UpdateFactureDto } from './dto/update-facture.dto';
 import { Facture } from 'src/@commands/entities/facture.entity';
 import { TestFactureDto } from './dto/test-dto';
 import { Response } from 'express';
-
+import { FiltreWrapper } from './rapport/filtre-wrapper';
 @Controller('facture')
 export class FactureController {
   constructor(private readonly factureService: FactureService) {}
@@ -59,7 +59,26 @@ export class FactureController {
   remove(@Param('id') id: string) {
     return this.factureService.remove(+id);
   }
+  @Post('export')
+  async exportFacturesExcel(
+    @Body() filtre: FiltreWrapper,
+    @Res() res: Response,
+  ) {
+    const arrayBuffer = await this.factureService.exportFacturesExcel(filtre);
 
+    const buffer = Buffer.from(arrayBuffer);
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename=rapport_factures.xlsx`,
+    );
+
+    res.send(buffer);
+  }
   // @Get(':id/pdf')
   // async downloadFacturePdf(@Param('id') id: number, @Res() res: Response) {
   //   const pdfBuffer = await this.factureService.generateFacturePdf(+id);

@@ -8,6 +8,8 @@ import { DetailFacture } from 'src/@commands/entities/detailFacture.entity';
 import { CreateFactureDto } from './dto/create-facture.dto';
 import { UpdateFactureDto } from './dto/update-facture.dto';
 import { BadRequestException } from '@nestjs/common';
+import { ListeFacturesExcel } from './rapport/rapport-facture.excel';
+import { FiltreWrapper } from './rapport/filtre-wrapper';
 
 @Injectable()
 export class FactureService {
@@ -315,6 +317,63 @@ export class FactureService {
     await this.factureRepo.remove(facture);
     return { message: 'Facture supprimée avec succès' };
   }
+  async exportFacturesExcel(filtre: FiltreWrapper): Promise<ArrayBuffer> {
+    const query = this.factureRepo
+      .createQueryBuilder('facture')
+      .leftJoinAndSelect('facture.client', 'client');
+
+    // //  Filtrage par mois
+    // if (filtre.mois) {
+    //   query.andWhere('EXTRACT(MONTH FROM facture.dateCreation) = :mois', {
+    //     mois: filtre.mois,
+    //   });
+    // }
+
+    // //  Filtrage par année
+    // if (filtre.annee) {
+    //   query.andWhere('EXTRACT(YEAR FROM facture.dateCreation) = :annee', {
+    //     annee: filtre.annee,
+    //   });
+    // }
+
+    //  Filtrage par client
+    // Filtrage par client
+    if (filtre.client && filtre.client !== 'tout') {
+      query.andWhere('client.id = :clientId', { clientId: filtre.client });
+    }
+
+    // Filtrage par status
+    if (filtre.status && filtre.status !== 'tout') {
+      query.andWhere('facture.status = :status', { status: filtre.status });
+    }
+
+    // Filtrage par date
+    if (filtre.dateDebut && filtre.dateFin) {
+      query.andWhere('facture.dateCreation BETWEEN :start AND :end', {
+        start: filtre.dateDebut,
+        end: filtre.dateFin,
+      });
+    } else if (filtre.dateDebut) {
+      query.andWhere('facture.dateCreation >= :start', {
+        start: filtre.dateDebut,
+      });
+    } else if (filtre.dateFin) {
+      query.andWhere('facture.dateCreation <= :end', {
+        end: filtre.dateFin,
+      });
+    }
+
+    const factures = await query.getMany();
+
+    if (factures.length > 0) {
+      const workbook = ListeFacturesExcel(factures);
+      return await workbook.xlsx.writeBuffer();
+    } else {
+      console.log('Aucune facture trouvée pour ce filtre');
+      return new ArrayBuffer(0);
+    }
+  }
+
   //   async generatePdf(factureId: number): Promise<Buffer> {
   //   const facture = await this.factureRepo.findOne({
   //     where: { id: factureId },

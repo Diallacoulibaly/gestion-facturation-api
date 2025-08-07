@@ -6,11 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  Res,
 } from '@nestjs/common';
 import { PaiementService } from './paiement.service';
 import { CreatePaiementDto } from './dto/create-paiement.dto';
 import { UpdatePaiementDto } from './dto/update-paiement.dto';
 import { Paiement } from 'src/@commands/entities/paiement.entity';
+import { FiltreWrapper } from 'src/facture/rapport/filtre-wrapper';
+import { Response } from 'express';
 
 @Controller('paiement')
 export class PaiementController {
@@ -46,5 +49,25 @@ export class PaiementController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.paiementService.remove(+id);
+  }
+  @Post('export')
+  async exportPaiementsExcel(
+    @Body() filtre: FiltreWrapper,
+    @Res() res: Response,
+  ) {
+    const arrayBuffer = await this.paiementService.exportPaiementsExcel(filtre);
+
+    const buffer = Buffer.from(arrayBuffer);
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename=rapport_paiements.xlsx`,
+    );
+
+    res.send(buffer);
   }
 }

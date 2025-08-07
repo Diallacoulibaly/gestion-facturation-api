@@ -9,6 +9,8 @@ import { Paiement } from 'src/@commands/entities/paiement.entity';
 import { Facture } from 'src/@commands/entities/facture.entity';
 import { CreatePaiementDto } from './dto/create-paiement.dto';
 import { UpdatePaiementDto } from './dto/update-paiement.dto';
+import { FiltreWrapper } from 'src/facture/rapport/filtre-wrapper';
+import { ListePaiementsExcel } from './rapports/rapport-paiements.excel';
 
 @Injectable()
 export class PaiementService {
@@ -147,5 +149,64 @@ export class PaiementService {
       where: { facture: { id: factureId } },
       order: { datePaiement: 'DESC' },
     });
+  }
+  async exportPaiementsExcel(filtre: FiltreWrapper): Promise<ArrayBuffer> {
+    const query = this.paiementRepository
+      .createQueryBuilder('paiement')
+      .leftJoinAndSelect('paiement.facture', 'facture')
+      .leftJoinAndSelect('facture.client', 'client');
+
+    // //  Filtrage par mois
+    // if (filtre.mois) {
+    //   query.andWhere('EXTRACT(MONTH FROM paiement.datePaiement) = :mois', {
+    //     mois: filtre.mois,
+    //   });
+    // }
+
+    // //  Filtrage par année
+    // if (filtre.annee) {
+    //   query.andWhere('EXTRACT(YEAR FROM paiement.datePaiement) = :annee', {
+    //     annee: filtre.annee,
+    //   });
+    // }
+
+    //  Filtrage par client
+    if (filtre.client && filtre.client !== 'tout') {
+      query.andWhere('client.id = :clientId', { clientId: filtre.client });
+    }
+
+    //  Filtrage par date de paiement (début et fin)
+    if (filtre.dateDebut && filtre.dateFin) {
+      query.andWhere('paiement.datePaiement BETWEEN :start AND :end', {
+        start: filtre.dateDebut,
+        end: filtre.dateFin,
+      });
+    } else if (filtre.dateDebut) {
+      query.andWhere('paiement.datePaiement >= :start', {
+        start: filtre.dateDebut,
+      });
+    } else if (filtre.dateFin) {
+      query.andWhere('paiement.datePaiement <= :end', {
+        end: filtre.dateFin,
+      });
+    }
+    if (filtre.status) {
+      query.andWhere('facture.status = :status', { status: filtre.status });
+    }
+    if (filtre.modePaiement && filtre.modePaiement !== 'tout') {
+      query.andWhere('paiement.modePaiement = :modePaiement', {
+        modePaiement: filtre.modePaiement,
+      });
+    }
+    const paiements = await query.getMany();
+    console.log('Nombre de paiements trouvés:', paiements.length);
+
+    if (paiements.length > 0) {
+      const workbook = ListePaiementsExcel(paiements);
+      return await workbook.xlsx.writeBuffer();
+    } else {
+      console.log('Aucun paiement trouvé pour ce filtre');
+      return new ArrayBuffer(0);
+    }
   }
 }

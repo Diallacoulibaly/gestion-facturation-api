@@ -4,5 +4,6 @@ export interface FiltreWrapper {
   dateDebut?: Date;
   dateFin?: Date;
   semaine?: number;
+  clientNom?: string;
   modePaiement?: string;
 }

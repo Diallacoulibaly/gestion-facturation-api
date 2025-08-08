@@ -1,13 +1,13 @@
 import { Workbook } from 'exceljs';
 import { Paiement } from 'src/@commands/entities/paiement.entity';
 
-export function ListePaiementsExcel(paiements: Paiement[]): Workbook {
+export function ListePaiementsExcel(paiements: Paiement[], filtre): Workbook {
   const workbook = new Workbook();
   const sheet = workbook.addWorksheet('Paiements', {
     properties: { tabColor: { argb: 'A0C4FF' } },
   });
 
-  // Titre
+  // Titre principal
   sheet.getCell('A2').value = 'RAPPORT DES PAIEMENTS';
   sheet.mergeCells('A2:G2');
   sheet.getCell('A2').font = {
@@ -18,7 +18,53 @@ export function ListePaiementsExcel(paiements: Paiement[]): Workbook {
   };
   sheet.getCell('A2').alignment = { horizontal: 'center', vertical: 'middle' };
 
+  // Ligne debut des filtres appliquées
+  let currentRow = 3;
+
   //
+  sheet.getCell(`A${currentRow}`).value = 'Filtres appliqués';
+  sheet.mergeCells(`A${currentRow}:G${currentRow}`);
+  sheet.getCell(`A${currentRow}`).font = { bold: true, size: 12 };
+  sheet.getCell(`A${currentRow}`).alignment = {
+    horizontal: 'left',
+    vertical: 'middle',
+  };
+  currentRow++;
+
+  // Fonction pour l'ajout des filtres
+  const addFiltreRow = (label: string, value: any) => {
+    if (value !== undefined && value !== null && value !== '') {
+      sheet.getCell(`A${currentRow}`).value = `${label} : ${value}`;
+      sheet.mergeCells(`A${currentRow}:G${currentRow}`);
+      sheet.getCell(`A${currentRow}`).font = { italic: true, size: 11 };
+      sheet.getCell(`A${currentRow}`).alignment = {
+        vertical: 'middle',
+        horizontal: 'left',
+      };
+      currentRow++;
+    }
+  };
+
+  // Affichage des filtres
+  addFiltreRow('Client', filtre.clientNom || 'tout');
+  addFiltreRow(
+    'Date début',
+    filtre.dateDebut
+      ? new Date(filtre.dateDebut).toISOString().split('T')[0]
+      : '',
+  );
+
+  addFiltreRow(
+    'Date fin',
+    filtre.dateFin ? new Date(filtre.dateFin).toISOString().split('T')[0] : '',
+  );
+
+  // addFiltreRow('Status', filtre.status || 'tout'); // Si besoin
+  addFiltreRow('Mode de paiement', filtre.modePaiement || 'tout');
+
+  // table paiement
+  const startDataRow = currentRow + 1;
+
   const data = paiements.map((f) => {
     const montantRestant = f.facture.montantTTC - f.montantPaye;
     return {
@@ -30,13 +76,13 @@ export function ListePaiementsExcel(paiements: Paiement[]): Workbook {
       client: f.facture.client?.nom || '',
       montantTTC: f.facture.montantTTC,
       montantPaye: f.montantPaye,
-      montantRestant: f.facture.montantRestant,
+      montantRestant: montantRestant,
     };
   });
 
   sheet.addTable({
     name: 'FacturesData',
-    ref: 'A4',
+    ref: `A${startDataRow}`,
     headerRow: true,
     totalsRow: false,
     style: {
@@ -60,11 +106,10 @@ export function ListePaiementsExcel(paiements: Paiement[]): Workbook {
     col.width = [15, 20, 15, 25, 15, 15, 18][i];
   });
 
-  //
-  const startRow = 4;
+  // style
   const endRow = sheet.lastRow.number;
 
-  for (let i = startRow; i <= endRow; i++) {
+  for (let i = startDataRow; i <= endRow; i++) {
     const row = sheet.getRow(i);
     row.eachCell((cell) => {
       cell.border = {
@@ -79,7 +124,7 @@ export function ListePaiementsExcel(paiements: Paiement[]): Workbook {
         wrapText: true,
       };
 
-      if (i === startRow) {
+      if (i === startDataRow) {
         cell.font = { bold: true, name: 'Arial', size: 12 };
         cell.fill = {
           type: 'pattern',

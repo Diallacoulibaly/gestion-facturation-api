@@ -338,8 +338,23 @@ export class FactureService {
 
     //  Filtrage par client
     // Filtrage par client
+
     if (filtre.client && filtre.client !== 'tout') {
-      query.andWhere('client.id = :clientId', { clientId: filtre.client });
+      const clientId = Number(filtre.client);
+
+      query.andWhere('client.id = :clientId', { clientId });
+
+      const client = await this.clientRepo.findOne({
+        where: { id: clientId },
+      });
+
+      if (client) {
+        filtre.clientNom = client.nom;
+      } else {
+        filtre.clientNom = `ID ${clientId}`;
+      }
+    } else {
+      filtre.clientNom = 'tout';
     }
 
     // Filtrage par status
@@ -366,7 +381,7 @@ export class FactureService {
     const factures = await query.getMany();
 
     if (factures.length > 0) {
-      const workbook = ListeFacturesExcel(factures);
+      const workbook = ListeFacturesExcel(factures, filtre);
       return await workbook.xlsx.writeBuffer();
     } else {
       console.log('Aucune facture trouvée pour ce filtre');

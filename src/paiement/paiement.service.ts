@@ -11,6 +11,7 @@ import { CreatePaiementDto } from './dto/create-paiement.dto';
 import { UpdatePaiementDto } from './dto/update-paiement.dto';
 import { FiltreWrapper } from 'src/facture/rapport/filtre-wrapper';
 import { ListePaiementsExcel } from './rapports/rapport-paiements.excel';
+import { Client } from 'src/@commands/entities/clients.entity';
 
 @Injectable()
 export class PaiementService {
@@ -19,6 +20,8 @@ export class PaiementService {
     private paiementRepository: Repository<Paiement>,
     @InjectRepository(Facture)
     private factureRepository: Repository<Facture>,
+    @InjectRepository(Client)
+    private clientRepo: Repository<Client>,
   ) {}
 
   async create(dto: CreatePaiementDto): Promise<Paiement> {
@@ -156,26 +159,24 @@ export class PaiementService {
       .leftJoinAndSelect('paiement.facture', 'facture')
       .leftJoinAndSelect('facture.client', 'client');
 
-    // //  Filtrage par mois
-    // if (filtre.mois) {
-    //   query.andWhere('EXTRACT(MONTH FROM paiement.datePaiement) = :mois', {
-    //     mois: filtre.mois,
-    //   });
-    // }
-
-    // //  Filtrage par année
-    // if (filtre.annee) {
-    //   query.andWhere('EXTRACT(YEAR FROM paiement.datePaiement) = :annee', {
-    //     annee: filtre.annee,
-    //   });
-    // }
-
     //  Filtrage par client
     if (filtre.client && filtre.client !== 'tout') {
-      query.andWhere('client.id = :clientId', { clientId: filtre.client });
-    }
+      const clientId = Number(filtre.client);
 
-    //  Filtrage par date de paiement (début et fin)
+      query.andWhere('client.id = :clientId', { clientId });
+
+      const client = await this.clientRepo.findOne({
+        where: { id: clientId },
+      });
+
+      if (client) {
+        filtre.clientNom = client.nom;
+      } else {
+        filtre.clientNom = `ID ${clientId}`;
+      }
+    } else {
+      filtre.clientNom = 'tout';
+    }
     if (filtre.dateDebut && filtre.dateFin) {
       query.andWhere('paiement.datePaiement BETWEEN :start AND :end', {
         start: filtre.dateDebut,
@@ -190,19 +191,22 @@ export class PaiementService {
         end: filtre.dateFin,
       });
     }
+
     if (filtre.status) {
       query.andWhere('facture.status = :status', { status: filtre.status });
     }
+
     if (filtre.modePaiement && filtre.modePaiement !== 'tout') {
       query.andWhere('paiement.modePaiement = :modePaiement', {
         modePaiement: filtre.modePaiement,
       });
     }
+
     const paiements = await query.getMany();
     console.log('Nombre de paiements trouvés:', paiements.length);
 
     if (paiements.length > 0) {
-      const workbook = ListePaiementsExcel(paiements);
+      const workbook = ListePaiementsExcel(paiements, filtre);
       return await workbook.xlsx.writeBuffer();
     } else {
       console.log('Aucun paiement trouvé pour ce filtre');
